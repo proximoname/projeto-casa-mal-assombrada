@@ -1,0 +1,120 @@
+import sys
+import time
+
+def mostrar_menu():
+    print("\n" + "="*30)
+    print("      CASA ASSOMBRADA")
+    print("="*30)
+    print("1 - Jogar")
+    print("2 - Instruções")
+    print("3 - Sair")
+    print("="*30)
+
+def mostrar_instrucoes():
+    print("\n" + "-"*30)
+    print("INSTRUÇÕES:")
+    print("Você está preso em uma casa mal-assombrada.")
+    print("Explore os cômodos para encontrar a chave e sair.")
+    print("Cuidado com os fantasmas! Você tem 3 vidas.")
+    print("Comandos: 1-Norte, 2-Sul, 3-Leste, 4-Oeste.")
+    print("-"*30)
+    input("\nPressione Enter para voltar ao menu...")
+
+def jogar():
+    # Estado inicial do jogo
+    posicao_atual = "Sala"
+    inventario = []
+    vida = 3
+    jogo_rodando = True
+
+    
+    mapa = {
+        "Sala": {
+            "descricao": "Você está na Sala. Há móveis velhos cobertos por lençóis. Parece ser a entrada principal.",
+            "conexoes": {"1": "Quarto", "3": "Cozinha"},
+            "item": None,
+            "perigo": False
+        },
+        "Quarto": {
+            "descricao": "Você está no Quarto. O ar é gelado e as janelas estão lacradas.",
+            "conexoes": {"2": "Sala"},
+            "item": "Chave",
+            "perigo": False
+        },
+        "Cozinha": {
+            "descricao": "Você está na Cozinha. O cheiro de podridão é forte. Há uma escada para baixo.",
+            "conexoes": {"4": "Sala", "2": "Porão"},
+            "item": None,
+            "perigo": False
+        },
+        "Porão": {
+            "descricao": "Você está no Porão. Está escuro e úmido. Há uma porta de ferro trancada.",
+            "conexoes": {"1": "Cozinha"},
+            "item": None,
+            "perigo": True
+        }
+    }
+
+    print("\nO jogo começou!")
+    
+    while jogo_rodando:
+        comodo = mapa[posicao_atual]
+        
+        print("\n" + "*"*20)
+        print(f"Local: {posicao_atual}")
+        print(f"Vida: {vida} | Inventário: {', '.join(inventario) if inventario else 'Vazio'}")
+        print("*"*20)
+        print(comodo["descricao"])
+
+        if comodo["perigo"]:
+            print("UM FANTASMA APARECEU!")
+            vida -= 1
+            print(f"Você perdeu 1 de vida! Vida restante: {vida}")
+            if vida <= 0:
+                print("\nVOCÊ MORREU! O fantasma consumiu sua alma.")
+                break
+            
+        if comodo["item"] and comodo["item"] not in inventario:
+            pegar = input(f"Você encontrou uma {comodo['item']}! Deseja pegar? (s/n): ").lower()
+            if pegar == 's':
+                inventario.append(comodo["item"])
+                print(f"Você pegou a {comodo['item']}!")
+
+        if posicao_atual == "Porão" and "Chave" in inventario:
+            vencer = input("Você tem a chave da porta de ferro! Deseja tentar abrir e sair? (s/n): ").lower()
+            if vencer == 's':
+                print("\nPARABÉNS! Você abriu a porta e escapou da Casa Assombrada!")
+                break
+
+        print("\nPara onde deseja ir?")
+        print("1 - Norte | 2 - Sul | 3 - Leste | 4 - Oeste")
+        escolha = input("Escolha (1-4): ")
+
+        if escolha in comodo["conexoes"]:
+            posicao_atual = comodo["conexoes"][escolha]
+            print(f"Você caminhou para o próximo cômodo...")
+            time.sleep(1)
+        else:
+            print("Você não pode ir por esse caminho. Há uma parede ou está bloqueado.")
+            time.sleep(1)
+
+    print("\nFim de jogo.")
+    input("Pressione Enter para voltar ao menu...")
+
+def main():
+    while True:
+        mostrar_menu()
+        opcao = input("Escolha uma opção: ")
+
+        if opcao == '1':
+            jogar()
+        elif opcao == '2':
+            mostrar_instrucoes()
+        elif opcao == '3':
+            print("Saindo do jogo... Até logo!")
+            sys.exit()
+        else:
+            print("Opção inválida! Tente novamente.")
+
+if __name__ == "__main__":
+    main()
